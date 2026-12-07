@@ -1,6 +1,6 @@
 # Deterministic Order-Agnostic Optimality and Finite-Horizon Bounds for Prophet Inequalities with Cancellation Costs
 
-![Zenodo DOI pending](https://img.shields.io/badge/Zenodo-DOI%20pending-lightgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24940171.svg)](https://doi.org/10.5281/zenodo.24940171)
 
 Yuanhongde Wang · December 7, 2026 · cs.DS / cs.GT · [ORCID 0009-0002-0915-1481](https://orcid.org/0009-0002-0915-1481)
 
