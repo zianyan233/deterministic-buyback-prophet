@@ -1,0 +1,21 @@
+Sorted potential: 192 Bellman inequalities; all 24 permutations checked
+virtual=4337/1260  worst policy return=151/42  robust=457/126  random=16729/4320
+Two arrivals: primal/dual endpoints and random-order witness verified
+Three arrivals: f=1/41  level=46/41  p=41/46  q=82/105  ratio=1050/1091
+Three arrivals: f=1/5  level=7/5  p=5/7  q=5/12  ratio=24/29
+Three arrivals: f=2/5  level=8/5  p=5/8  q=5/21  ratio=63/83
+Three arrivals: f=32/41  level=77/41  p=41/77  q=41/657  ratio=5913/8537
+Three-column LP: dual coverage 24/29 1272/1363 24/29
+Three-column LP: primal row ratios 14/29 24/29 24/29 24/29
+f=1/4 quintic: one root in (0.80476256, 0.80476258)
+Four-arrival certificate: both remainders zero; double root and attaining knots feasible
+Greedy entry threshold: f=1 rational witness 644607/984907; limiting bound 32/49
+Threshold separation: seven strictly positive transformed coefficients
+Uniform random order: 12 exact crossing-law residuals; sharp ratio (2+3f)/(2+4f)
+First-order loss: n=2  worst order=1  IID/random order=1/2
+First-order loss: n=3  worst order=2  IID/random order=5/6
+First-order loss: n=4  worst order=3  IID/random order=13/12
+Quadratic-knot family: exact harmonic identity, covariance bound and costs for m=2..20
+IID witness: f=1 n=2  online=5/4  prophet=11/8  ratio=10/11
+IID witness: f=1 n=3  online=23/16  prophet=25/16  ratio=23/25
+IID witness: f=1 n=4  online=101/64  prophet=215/128  ratio=202/215

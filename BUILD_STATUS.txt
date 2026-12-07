@@ -1,0 +1,45 @@
+Deterministic Order-Agnostic Optimality and Finite-Horizon Bounds for Prophet Inequalities with Cancellation Costs
+Yuanhongde Wang | ORCID 0009-0002-0915-1481
+Build verified 2026-12-07
+
+Manuscript
+  Working directory: paper/
+  pdflatex -halt-on-error main.tex && bibtex main && pdflatex -halt-on-error main.tex && pdflatex -halt-on-error main.tex
+  Exit codes: 0, 0, 0, 0
+  pdfTeX 1.40.25, BibTeX 0.99d, TeX Live 2023/Debian
+  Final local build, all three TeX passes: 0 errors, 0 warnings, 0 undefined references/citations, 0 overfull/underfull boxes.
+  BibTeX: 7 entries, 0 warnings.
+  Independent cold build from main.tex and references.bib alone: 4 successful commands, clean final pass after first creating the bibliography and resolving references.
+  PDF: 14 readable pages. Title, author, ORCID hyperlink, AI disclosure and text bounds checked.
+  SHA-256 of delivered PDF: e1b0792446ed5f6898e4841fd077631dbb92e04692ef86d9af344400d37782de
+
+Lean
+  Working directory: repository root
+  PATH="$HOME/.elan/bin:$PATH" lake --dir "$HOME/open-math-agents/.oma/formal-conjectures" env lean lean/DeterministicBuybackProphet.lean
+  Exit code: 0
+  Lean 4.33.1 | Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+  17 theorems, 0 errors, 0 warnings, 0 sorry declarations.
+  Every theorem reports exactly [propext, Classical.choice, Quot.sound].
+  Raw compiler output: lean/verification.log
+  SHA-256 of transcript: 5ed8723f92158a64a05663121970aefad35576c5a8441f0c5e8e249fc249182c
+
+Exact verifier
+  Working directory: repository root
+  set -o pipefail
+  OPENBLAS_NUM_THREADS=1 python3 -B scripts/verify.py | diff -u scripts/results.txt -
+  Python 3.12.3, standard library only. Exit codes: 0 (Python), 0 (diff).
+  Expected output also matches the supplied probe transcript byte-for-byte.
+  SHA-256 of scripts/results.txt: 8a73ca4c4cc806247df924abb3d8ea46a0ba24adeafd8bb598586c74dac44b7c
+
+Evidence and scope
+  Probe report SHA-256: 07fc4011ba6ca274dd7ece7dca0448af2bb9d54d1a901328426c88ec688c8784
+  Source verifier SHA-256: 2b5613f703debc329f350fdf224fc6bdf20d45600072339f6e20d3d5a6a36dee
+  Lean covers the named algebraic identities, inequalities and endpoint signs.
+  Python checks the interval and polynomial certificates and finite instances.
+  The paper proves the structural, distributional and asymptotic results and identifies the prior theorems it uses.
+
+Citation and release
+  CITATION.cff passed the CFF 1.2.0 JSON Schema.
+  Zenodo metadata parsed and checked for authorship, title, ORCID, license and preprint type.
+  Code license: MIT. Manuscript license: CC BY 4.0.
+  Zenodo DOI: pending. Correspondence: local draft in docs/author_email_draft.md.

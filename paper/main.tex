@@ -1,0 +1,469 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1.02in,vmargin=0.94in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
+  pdfauthor={Yuanhongde Wang},
+  pdfkeywords={prophet inequalities, buyback, online algorithms, cs.DS, cs.GT},
+  pdftitle={Deterministic Order-Agnostic Optimality and Finite-Horizon Bounds for Prophet Inequalities with Cancellation Costs}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Ber}{\operatorname{Ber}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\G}{\gamma^*(f)}
+\newcommand{\sminus}{S\setminus\{i\}}
+\raggedbottom
+\title{Deterministic Order-Agnostic Optimality and Finite-Horizon Bounds for Prophet Inequalities with Cancellation Costs}
+\author{Yuanhongde Wang\thanks{Generative AI assisted in drafting the manuscript and preparing the verification artifacts from the research probe. The accompanying Lean proofs check designated algebraic statements. The Python verifier independently evaluates finite examples and checks the polynomial certificate using exact arithmetic. The distributional reductions and limiting arguments are proved in the text.}\\[3pt]
+\small\href{https://orcid.org/0009-0002-0915-1481}{ORCID 0009-0002-0915-1481}}
+\date{December 7, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+An online policy may replace a held value \(h\) at cost \(fh\).
+For independent offers from known labeled distributions we construct a deterministic policy that works in every arrival order and attains the unrestricted optimal ratio \(\G\) for every \(f\ge0\). Its continuation value comes from sorting independent Bernoulli offers that represent the remaining distributions. A separate reduction that preserves the horizon proves the three-arrival conjecture of Ekbatani, Niazadeh, Nuti and Vondr\'ak. Four arrivals attain \(\G\) throughout \(f\ge1/4\). At \(f=1/4\) we give an isolating interval and a nonnegativity certificate for a quintic root. For two arrivals in uniform random order the optimum is \((2+3f)/(2+4f)\). A single entry threshold followed by greedy replacements incurs a strict loss for \(1/3\le f<(1+\sqrt5)/2\), even with advance knowledge of the order. Finally, the unrestricted loss is \(f\log(1/f)+O(f)\), with leading coefficient one.
+\end{abstract}
+
+\section{Model, benchmarks and prior results}
+
+Independent nonnegative integrable draws \(X_1,\ldots,X_n\) have known labeled laws. At each arrival the policy learns its label and value. It can keep its incumbent \(h\) or accept the new value and pay \(fh\), where \(f\ge0\). Initially \(h=0\). Thus an acceptance sequence \(a_1,\ldots,a_k\) earns \(a_k-f\sum_{j<k}a_j\), with reward zero for an empty sequence. Write \(M=\E\max_i X_i\), assumed positive. All ratios divide the expected net reward by \(M\).
+
+In worst order the permutation is fixed independently of the draws. Let \(A_n\) be the infimum, over ordered instances, of the optimal known-order ratio. Write \(A_n^{\rm ag}\) for the best worst-order deterministic guarantee when the priors are given as a labeled collection and future labels are unannounced. Formally, for each collection take the supremum over policies of the minimum over permutations, then the infimum over collections. Write \(R_n\) for the optimal ratio under an independent uniform, unannounced permutation, and \(I_n\) for the optimal ratio for independent identically distributed (IID) draws. Both are infima over the corresponding priors. Define
+\[
+ G(f)=\G=\inf_{n\ge1} A_n,\qquad r=1+f,\qquad B=\frac{1+f}{1+2f}.
+\]
+We suppress the argument of \(G\) at a fixed fee. For \(0\le f\le1\) put \(s=\sqrt{f(2-f)}\) and \(C=r(1+s)/(1+3f+rs)\).
+
+Ekbatani, Niazadeh, Nuti and Vondr\'ak established the large-cost branch and proposed an extremal three-offer instance in their STOC paper \cite{stoc,vone}. Their EC paper appeared under the title \emph{Optimal Prophet Inequalities with Buyback} \cite{ec}. Their full version \cite{vthree} determines \(G\) at all costs and attains it by a randomized order-agnostic policy. In particular \(G=B\) for \(f\ge1\), and \(G=C\) for \(1/3\le f\le1\). We use their unrestricted guarantee and their tight-instance construction as prior theorems. For free cancellation, taking strict records attains the prophet on every path in each model.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Horizon, positive fee & Known order & Deterministic order-agnostic\\
+\midrule
+Two & \(B\) & \(B\)\\
+Three, \(f<1/3\) & \(C\) & \([G,C]\)\\
+Three, \(f\ge1/3\) & \(G\) & \(G\)\\
+Four, \(f<1/4\) & bounds in Section~\ref{sec:four} & bounds in Section~\ref{sec:four}\\
+Four, \(f\ge1/4\) & \(G\) & \(G\)\\
+All horizons (infimum) & \(G\) & \(G\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The lower bound for three arrivals must preserve the number of offers. Splitting a marginal into a list of Bernoulli offers can increase that number arbitrarily. For four arrivals we instead bound the number of offers in a globally tight instance.
+
+\section{A deterministic policy for unannounced order}\label{sec:det}
+
+For a continuation \(V\) net of future fees only, set
+\[
+ (T_X V)(h)=\E\max\{V(h),V(X)-fh\}.
+\]
+For a given order the optimal expected value is \((T_{X_1}\cdots T_{X_n}\id)(0)\). This follows by conditioning on the next observation. The larger conditional continuation dominates any mixture of the two actions. The difficulty with unannounced order is that the continuation associated with an actual future order is unavailable.
+
+\begin{theorem}\label{thm:det}
+For every \(f\ge0\) there is a deterministic order-agnostic policy with expected reward at least \(GM\) on every instance. This constant is sharp over all horizons. For finitely supported priors with \(L\) listed outcomes the policy can be implemented in polynomially many arithmetic operations along each run.
+\end{theorem}
+
+\begin{proof}
+An ordered suffix value \(V\) is convex and \(V(h)+fh\) is nondecreasing in \(h\). Both properties hold at the terminal value \(h\). Convexity is preserved by expectation of the maximum of the convex keep term and the affine switch term. For the second property use
+\(T_XV(h)+fh=\E\max\{V(h)+fh,V(X)\}\). In particular \(T_0V=V\).
+
+Compress a consecutive block of offers to its realized maximum \(z\), leaving an independent ordered suffix with value \(V\). Conditional on the block, a policy accepting nothing can earn \(V(h)\). A policy accepting something exits with \(v\le z\) and has paid at least \(fh\). For \(v<h\), \(V(v)-fh\le V(h)\) follows from monotonicity of \(V(v)+fv\). For \(h\le v\le z\), convexity bounds \(V(v)-fh\) by the larger of \(V(h)\) and \(V(z)-fh\). The compressed offer realizes this upper bound on all policies, for every entering holding.
+
+Consider Bernoulli offers whose positive levels are \(u\le v\). Revealing the \(v\)-offer first implements the compressed-maximum policy because an active \(v\) determines the maximum immediately. Otherwise the policy can wait for \(u\). Hence a descending pair has value at least that of the ascending pair at every holding. Monotonicity of preceding operators in their continuation preserves the inequality. Adjacent swaps show that sorting by increasing level gives the smallest value. Equal levels may be sorted in either order.
+
+For a finite law \(X_i\), introduce independent offers at each positive support point \(v\), active with probability \(\Pr(X_i=v)/\Pr(X_i\le v)\). The product of the inactivity probabilities above any cutoff telescopes to its cumulative distribution function. This also handles a positive minimum with activation probability one. Split different labels independently. For remaining labels \(S\), define \(W_S\) as the optimal value of all their split offers in increasing order, with \(W_\varnothing(h)=h\). For every \(i\in S\),
+\begin{equation}\label{eq:super}
+ W_S(h)\le (T_{X_i} W_{\sminus})(h).
+\end{equation}
+Indeed, moving all offers of label \(i\) to the front can only raise the value of the sorted list. Compressing that block can only raise it again. Its maximum has law \(X_i\) and the remaining list is sorted.
+
+Upon observing label \(i\) with value \(z\), switch exactly when
+\[
+ W_{\sminus}(z)-fh>W_{\sminus}(h).
+\]
+Induction using \eqref{eq:super} guarantees \(W_S(h)\) for every order. Initially the virtual list has exactly the original maximum law, so its known-order optimum is at least \(GM\). At each real arrival a sorted suffix of at most \(L\) virtual offers suffices. Its backward table has at most \(L+2\) queried or reachable holdings per step (including zero if needed as an inactive offer can be ignored). Thus \(O(nL^2)\) arithmetic operations after sorting suffice along a run.
+
+For general laws define
+\[
+ U_\varnothing(h)=h,\qquad U_S(h)=\min_{i\in S}(T_{X_i}U_{\sminus})(h).
+\]
+Compare the two actions using \(U_{\sminus}\), keeping ties. Induction guarantees \(U_S(h)\) even for a next label chosen from past information before its fresh draw. On finite supports \(U_S\ge W_S\) by \eqref{eq:super}. With \(K=\max(1,f)\), the keep and switch terms have Lipschitz constants at most \(K\). Maximum, expectation and finite minimum preserve this bound, so each \(U_S\) is \(K\)-Lipschitz. The values are finite by induction and integrability, and the comparisons are measurable by continuity. For coupled marginals \(X_i,X_i'\) from two collections, induction gives
+\begin{equation}\label{eq:lipschitz}
+ \sup_{h\ge0}|U_S(h)-U'_S(h)|\le K\sum_{i\in S}\E|X_i-X_i'|.
+\end{equation}
+The keep term costs at most the uniform continuation error, and the switch term costs at most that error plus \(K|X_i-X_i'|\). Truncate and round each independent marginal with vanishing \(L^1\) error. The change in the prophet is at most the sum of the errors. Passing to the limit proves \(U_S(0)\ge GM\). The same continuity proof applies to ordered compositions, omitting the minimum. Finally the infimum for known order already equals \(G\), giving sharpness. Exact integration over arbitrary priors carries no arithmetic complexity claim.
+\end{proof}
+
+\section{The exact three-arrival bound}\label{sec:three}
+
+\begin{lemma}\label{lem:two}
+For every \(f\ge0\), \(A_2=A_2^{\rm ag}=B\).
+\end{lemma}
+\begin{proof}
+Mix taking the first offer \(x\) with probability \(B\) and waiting otherwise. On the final offer \(z\), play optimally. Pointwise,
+\[
+ B\max(x,z-fx)+(1-B)z\ \ge\ B\max(x,z).
+\]
+For \(z\le x\) the difference is nonnegative. On \([x,rx]\) it is affine with nonnegative endpoints, since \(Bf=(1-B)r\). Above \(rx\) it is nondecreasing. Choosing the better first action conditional on \(x\) and the remaining law gives a deterministic bound. The instance \(1,r\Ber(1/r)\) pays 1 under either first action and has \(M=2-1/r\). In two arrivals the current identity determines the future law.
+\end{proof}
+
+\begin{theorem}\label{thm:three}
+The optimal known-order ratio for three arrivals is \(1\) at \(f=0\), \(C\) at \(0<f<1\), and \(B\) at \(f\ge1\). In particular the STOC three-variable example is extremal throughout the conjectured range \cite[Sec.~6]{vone}.
+\end{theorem}
+
+\begin{proof}
+Zero padding the instance in Lemma~\ref{lem:two} proves the upper bound \(B\) for \(f\ge1\), where \(G=B\) gives the lower bound. Free cancellation is immediate. Fix \(0<f<1\). By \eqref{eq:lipschitz} for ordered compositions we may start with finite supports.
+
+\paragraph{Two first-action constraints.}
+Condition on the first draw. A conditional lower bound against the conditional prophet integrates to the same ratio. If the value is zero, use Lemma~\ref{lem:two}. Scale a positive value to 1 and denote the other independent offers by \(Y,Z\). Replacing values \(Y\le1\) by zero preserves the prophet and can only decrease the optimum. Indeed, after a zero, keeping is optimal at either possible holding, and this action was always available before replacement. For fixed \(Z\) and each possible \(Y=y\), write \(D_y=\E\max(1,y,Z)>0\). Write \(A_y,H_y\) for the optimal continuations conditional on \(y\) after skipping or taking 1. Weight \(y\) proportionally to \(\Pr(Y=y)D_y\). Every such weight vector can be inverted by dividing by \(D_y\) and normalizing. The ratio is the larger of the weighted averages of \(A_y/D_y,H_y/D_y\). An optimal epigraph vertex with \(k\) positive weights has \(k+1\) free variables including the epigraph height, one normalization equality and at most two binding payoff constraints. Hence \(k\le2\). If both points exceed 1, ignoring the first offer preserves the prophet. Otherwise it suffices to take \(Y=b\Ber(p)\), \(b\ge1\).
+
+\paragraph{Three possible last values.}
+Put \(K_h(z)=\max(h,z-fh)\). Conditional on \(Z=z\), the four relevant pure plans, indexed by whether they take 1 and whether they take an active \(b\), earn
+\begin{equation}\label{eq:rows}
+ z,\qquad (1-p)z+pK_b(z),\qquad K_1(z),\qquad
+ (1-p)K_1(z)+p(K_b(z)-f).
+\end{equation}
+Their upper envelope \emph{after taking expectations} is the optimal reward. The conditional prophet is \(D(z)=(1-p)\max(1,z)+p\max(b,z)\). Above \(rb\) all four rows and \(D\) have slope one. Clipping at \(rb\) subtracts the same amount from the optimal reward and the prophet, decreasing their ratio weakly since the reward is at most the prophet. On each interval between \(0,r,rb\), replace the final value by its endpoints with the same mean. All rows are affine there and \(D\) is convex. Thus the optimum ratio can only fall. At coincident knots merge the columns.
+
+Let \(t,q\) be the probabilities at \(r,rb\). Set
+\[
+ m=r(t+bq),\qquad k=1+r(b-1)q,\qquad
+ D_0=1+p(b-1),\qquad D_r=r+p(b-r)_+ .
+\]
+Here \(u_+=\max(u,0)\). The reward \(J\) and denominator \(D\) are
+\begin{align}
+ J&=\max(J_0,J_1),&
+ J_0&=m+p(b-m)_+,& J_1&=k+p(b-f-k)_+,\label{eq:js}\\
+ D&=D_0+t(D_r-D_0)+q(rb-D_0).&&&&\notag
+\end{align}
+At \(p=0,1\) we may drop the zero or ignore the dominated first offer. At \(b=1\) the second offer can be dropped without changing the benchmark. Each case gives at least \(B\). Assume \(b>1\) and \(0<p<1\).
+
+\paragraph{Interior of the probability triangle.}
+For fixed \(b,p\), tilt column probabilities by \(D(z)\) as above. A minimizing vertex with all three columns positive needs three active row constraints. In \eqref{eq:js} this requires \(J_0=J_1\) and a tie within one pair of rows. If \(m=b\), then \(q\le1/r\) and \(k\le b\). The equality \(J_1=b\) forces \(k=b\), giving \(q=1/r,t=0\). For the other tie, \(k=b-f\), one has \(b\ge r,\ J=b-f\), and solving \(J_0=b-f\) gives
+\[
+ q=\frac{b-r}{r(b-1)},\qquad
+ t=\frac f r\left(\frac b{b-1}-\frac1{1-p}\right),\qquad 0\le p\le1/b.
+\]
+Feasibility throughout the interval follows because \(t+q=1/r\) at \(p=0\) and \(t\) decreases to zero at \(p=1/b\). Since \(D_r-D_0=f(1-p)\), substitution makes \(D\) affine in \(p\). Its maximum occurs at \(p=0\) or \(p=1/b\). These are a two-arrival case and a boundary case, respectively.
+
+\paragraph{Two edges.}
+On \(t+q=1\), the last draw is at least 1. Drop the first offer. On \(q=0\) with \(b\ge r\), the last two draws implement an offer of \(\max(Y,Z)\) because an active \(b\) resolves the maximum immediately. Apply Lemma~\ref{lem:two} to 1 and that maximum. For \(q=0,\ 1<b<r\), \(J_1=1\). When \(rt\ge b\), \(J=rt\) and \(D\le(1-t)b+tr\). The resulting lower bound is increasing in \(t\), hence \(J/D\ge1/(2-b/r)\ge B\). For \(0\le t\le b/r\), \(J=\max(1,pb+(1-p)rt)\) and \(D\) is affine. Each fractional-linear segment has its minimum at an endpoint. The outer endpoints are \(Z=0\) and \(t=b/r\). At an interior crossing \(t=(1-pb)/(r(1-p))\) and \(J=1\). Substitution gives
+\[
+ r(1-p)(2-1/r-D)=p^2(r-b)(b-1)\ge0,
+\]
+which implies \(J/D\ge B\).
+
+\paragraph{The edge \(t=0\).}
+For \(q\ge1/r\), \(m\ge b\), \(k\le m\), and \(J=m\). The denominator is largest at \(p=1\), a two-arrival case. For \(q<1/r\), \(m<b\) and \(m<k\le b\). Both first-action returns and \(D\) are affine in \(p\). A minimum occurs at \(p=0,1\) or \(J_0=J_1\).
+If \(k\ge b-f\), the crossing has \(p=1/b,\ J=k\). With \(b\) fixed, the ratio is fractional-linear in \(q\), so it suffices to consider \(q=0,\ q=1/r\), or \(k=b-f\). If \(k<b-f\), the crossing gives \(p=(1-rq)/(r(1-q))\). For fixed \(q\) this is constant. Return and denominator are affine in \(b>(r-rq)/(1-rq)\). At the finite endpoint \(k=b-f\). At infinity divide all offers by \(b\). The first then tends to zero and the remaining levels are \(1,r\). Continuity of the ordered value gives limiting ratio at least \(B\).
+
+\paragraph{The surviving family.}
+It remains to minimize over \(b\ge r\) with \(p=1/b,\ q=(b-r)/(r(b-1)),\ t=0\). Both first actions earn \(b-f\). Multiplying numerator and denominator by \(r(b-1)\) gives
+\[
+ N=r(b-1)(b-f),\qquad D'=r(b-1)b+f(b-1-bf)>0.
+\]
+The derivative of \(N/D'\) has the sign of \(2b^2-2(f+2)b+f^2+f+2\). The smaller root \((f+2-s)/2\) lies below \(r\). Write \(b_*=(f+2+s)/2\) for the larger root. Using \(s^2=f(2-f)\) gives the identity
+\begin{equation}\label{eq:square}
+ (1+3f+rs)N-r(1+s)D'=2fr(b-b_*)^2.
+\end{equation}
+Here \(s>f\) since \(0<f<1\), so \(b_*>r\) is feasible. Thus the minimum is \(C\) and is attained at \(b_*\). At \(b=r\) the ratio is \(B\), hence all the cases discarded at bound \(B\) also satisfy the conjecture. The witness uses exactly the three independent laws stated above.
+\end{proof}
+
+For \(f\ge1/3\), the known-order optimum in Theorem~\ref{thm:three} equals \(G\), so Theorem~\ref{thm:det} gives the same order-agnostic guarantee. At \(f=1/2\) the value is \((33+12\sqrt3)/73\), already irrational.
+
+\paragraph{A dual certificate at the extremal middle law.}
+Write \(u=\sqrt{f/(2-f)}\), so \(f=2u^2/(1+u^2)\) and \(s=2u/(1+u^2)\). Take \(b=b_*,p=1/b\) in \eqref{eq:rows}, and set
+\[
+ L=7u^4+6u^3+8u^2+2u+1,\qquad
+ \lambda=(5u^4+2u^2+1)/L,\qquad 1-\lambda=2u(u+1)^3/L .
+\]
+Mix rows with weights \((0,1-\lambda,0,\lambda)\). Substitution gives zero residual relative to \(C D(z)\) at \(z=0,rb\), and at \(z=r\) gives
+\[
+ \frac{2u^2(u+1)^3(3u^2+1)}{(u^2+1)(2u^2+u+1)L}>0 .
+\]
+The last law in the proof is supported on the two tight columns. For example at \(f=1/5,\ b=7/5,\ p=5/7,\ q=5/12\), the column coverages after normalization are \(24/29,1272/1363,24/29\) with \(\lambda=13/29\). The four pure row ratios are \(14/29,24/29,24/29,24/29\). This verifies equality on the reduced game. The support and edge arguments extend the lower bound to arbitrary priors.
+
+\section{Tight instances and the four-arrival interval}\label{sec:four}
+
+Throughout this section \(f>0,\ c=f/r,\ d=1-c\). We use the proper solution \(y\) from \cite[Definition~2.8 and Theorems~2.9, 2.10 and 3.1]{vthree}. It is continuous and strictly increasing on \([c,1]\), with \(y(c)=0,\ y(t)<t\), and \(y(t)/(t-c)\) increasing for \(t>c\). In this notation the defining equations are
+\[
+ \begin{aligned}
+ y'(y(t))&=\frac{y(t)-c}{t-c}\left(2-\frac{y(t)}{y'(t)(t-c)}\right)
+     &&\text{when }y(t)\ge c,\\
+ y(t)&=(t-c)^2/d-d+y(1) &&\text{when }t\ge y(1).
+ \end{aligned}
+\]
+Both conditions apply within the domain, with one-sided derivatives at breakpoints. The unrestricted value is \(G=1/(2-y(1))\).
+
+\subsection{A finite envelope away from zero}
+
+Choose knots \(0=k_0<k_1=c<\cdots<k_m=1\), \(m\ge2\).
+Present independent offers \(x_i\Ber(p_i)\) in index order, where
+\begin{equation}\label{eq:knots}
+ p_i=(k_i-k_{i-1})/k_i,\qquad x_m=1,\qquad
+ x_{i-1}=x_i(1-c/k_i)\quad (i=m,\ldots,1).
+\end{equation}
+Thus \(x_0=0\). For \(w_i=k_i-k_{i-1}\) the prophet and optimal reward are respectively
+\begin{equation}\label{eq:family}
+ D_m=\sum_{i=1}^m w_i x_i,\qquad N_m=1-f\sum_{i<m}x_i .
+\end{equation}
+The probability of no activation after \(i\) is \(k_i\). Consequently the last active index has mass \(w_i\). To see the reward formula, consider taking all subsequent active levels. Its expected continuation after \(i\), as a function of the entering holding \(h\le x_i\), has slope \(k_i-f(1-k_i)=r(k_i-c)\). Indeed \(h\) is either collected at the end or canceled once. The gain from taking an active \(x_i\) over keeping \(h\) is thus \(r(k_i-c)x_i-rk_i h\). It vanishes at \(h=x_{i-1}\) and is nonnegative at every earlier level. Backward induction proves optimality. At \(h=x_{i-1}\) even the inactive outcome can be valued at the continuation from \(x_i\) less \(fx_{i-1}\), by indifference. Telescoping those equalities proves \eqref{eq:family}. Weakly ordered knots yield valid instances and formulas by continuity.
+
+The tight construction of \cite[Sec.~3.3]{vthree} starts at \(c\), takes inverse images under \(y\) until the current knot is at least \(y(1)\), and appends 1. If \(y^{(j)}(1)\le c\) at a defined iterate, it needs at most \(j+1\) offers. Indeed, if its \(j\)-th positive knot were still below \(y(1)\), applying \(y\) successively would give \(c<y^{(j)}(1)\). The iterate bound in \cite[Theorem~2.9]{vthree} therefore gives \(m\le\lfloor1+1/f\rfloor+1\).
+
+\begin{proposition}\label{prop:envelope}
+On any rational compact interval \([\epsilon,L]\subset(0,\infty)\), \(G\) is the minimum of \(N_m/D_m\) over the knot families of lengths \(2\le m\le\lfloor1+1/\epsilon\rfloor+1\). Its graph there is semialgebraic over the rationals. In particular \(G(f)\) is algebraic for every positive algebraic \(f\).
+\end{proposition}
+\begin{proof}
+Every family member is legal, and the tight construction attains \(G\). All \(k_i\) and \(D_m\) are positive even on the weakly ordered simplex. Indeed, the last index whose knot equals \(c\) is followed by a strictly larger knot with positive activation and positive level. Express the graph by requiring one feasible family with \(N_m=gD_m\) and every feasible family to satisfy \(N_m\ge gD_m\). Clear positive denominators and apply real quantifier elimination \cite{bpr}. Finite semialgebraic decomposition in one variable gives finitely many algebraic branches there. Specialization at an algebraic parameter defines a singleton over the real algebraic numbers.
+\end{proof}
+
+\subsection{An exact formula at and above one quarter}
+
+\begin{theorem}\label{thm:four}
+For \(f\ge1/4\), \(A_4=A_4^{\rm ag}=G\). For \(f\ge1\) the value is \(B\), and for \(1/3\le f\le1\) it is \(C\). For \(1/4\le f\le1/3\) it is
+\begin{equation}\label{eq:four}
+ \min_{c\le a\le b\le1}\frac{P(a,b)}{Q(a,b)}
+ =\min_{c\le a\le b\le1}
+ \frac{(1-3c)ab+c^2b+2c^2a-c^3}
+      {ab(1-cb)-dc^2b-dca^2+dc^3}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+For \(f\ge1/3\) pad a tight two- or three-arrival instance with zeros. For \(1/4\le f\le1/3\), we have \(1/5\le c\le1/4\). At \(f=1/4\) the last family in the proof of Theorem~\ref{thm:three} with \(b=3/2\) gives reward \(5/4\) and prophet \(31/20\). The optimum is nonincreasing in the fee, since any fixed decision strategy pays increasing fees. Thus \(G\le25/31\), so \(s_1=y(1)\le19/25\). Also \(G\le B=1/(1+c)\), hence \(s_1\le d\). The monotonicity of \(y(t)/(t-c)\) gives \(y(t)\le t-c\).
+
+If \(s_1>c\), evaluating the quadratic boundary condition at \(s_1\) gives
+\[
+ s_2=y(s_1)=3s_1-2+(1-s_1)^2/d
+ \le 3(19/25)-2+(6/25)^2/(3/4)=223/625<2/5 .
+\]
+For fixed \(d\) the expression increases in \(s_1\ge c\), and for fixed \(s_1\) it decreases in \(d\). If \(s_2>c\), the third iterate is at most \(s_2-c<c\). A tight family thus uses at most four offers. Shorter families embed in length four by repeating the terminal knot 1. Each repetition adds an inactive final offer and scales all preceding levels by \(d\). Taking \(k_1,\ldots,k_4=c,a,b,1\) in \eqref{eq:family} gives \(P=abN_4,\ Q=abD_4>0\). This proves \eqref{eq:four}. Theorem~\ref{thm:det} gives the matching deterministic guarantee.
+\end{proof}
+
+Formula~\eqref{eq:four} also specifies a finite selection among real critical \emph{values}. For \(H=P-gQ\), take solutions of \(H=0\) at the vertices, \(H=0\) and vanishing tangential derivative on each open edge, and \(H=H_a=H_b=0\) in the open triangle. Return the least feasible \(g\). A minimizer lies on one of these faces. Even a positive-dimensional critical set contributes only finitely many values. Each of its finitely many semialgebraic components admits piecewise smooth paths connecting any two points, and \(P/Q\) is constant along each path.
+
+\begin{corollary}\label{cor:quintic}
+At \(f=1/4\), the common four-arrival and unrestricted ratio is the unique root in \((0.80476256,\,0.80476258)\) of
+\[
+ F(g)=1108661g^5-2997360g^4+3013125g^3-1398750g^2+302500g-25000 .
+\]
+\end{corollary}
+\begin{proof}
+The polynomial is positive at the left endpoint and negative at the right. Horner evaluation by rational interval arithmetic puts \(F'\) strictly between \(-18328\) and \(-18326\) throughout. Let \(g\) be the isolated root, \(c=1/5,\ d=4/5\), and write
+\[
+ A=gc,\quad L=2gc^2+1-3c-g,\quad h=cd[1-g(1+c)],\quad E=c^3gd(1+gd).
+\]
+For \(u=\sqrt{b-c}\), the terms of \(H/a\) involving \(a\) are \(gdc\,a\) and \(c^2(1+gd)(b-c)/a\). Arithmetic--geometric mean gives
+\[
+ H/a\ \ge\ A u^4+Lu^2+2\sqrt E\,u+h .
+\]
+Equality requires \(a^2=c(1+gd)(b-c)/(gd)\). Define
+\[
+ S=-1600+5780g-4272g^2,\quad T=500-1100g+1205g^2,\quad v=S/T.
+\]
+Polynomial division gives zero remainders modulo \(F\) for both
+\[
+ 3AS^2+LST-hT^2,\qquad S(2AS+LT)^2-ET^3 .
+\]
+For reproducibility, rational interval evaluation over the stated bracket places \(T\) in \((395,396)\), \(v\) in \((0.72069,0.72070)\), \(h\) in \((0.00548,0.00549)\), and \(2Av+L\) in \((-0.109,-0.108)\). Hence \(3Av^2+Lv=h\) and \(\sqrt E=-\sqrt v(2Av+L)\). The lower bound factors as
+\[
+ (u-\sqrt v)^2\bigl(Au^2+2A\sqrt v\,u+h/v\bigr)\ge0 .
+\]
+Take \(b=c+v\) and the positive \(a\) satisfying the equality condition. The same interval arithmetic gives \(0.36802<a^2<0.36803\), hence \(c<a<b<1\). Both inequalities become equalities at these knots. Positivity of \(Q\) now identifies the minimum.
+\end{proof}
+
+\paragraph{Four arrivals below one quarter.}
+The family in \eqref{eq:four} still gives an upper bound. Taking every strict record pays at most \(3f\) times the realized maximum in fees. Thus
+\[
+ \max(G,1-3f)\ \le\ A_4^{\rm ag}\ \le\ A_4\
+ \le\min_{c\le a\le b\le1} P(a,b)/Q(a,b).
+\]
+There is also a finite semialgebraic formulation for the exact known-order infimum. Condition on the first value and reduce the second law using the two first-action constraints of Section~\ref{sec:three}, now with an independent two-offer suffix. Dropping a zero first offer or a first offer dominated by the second gives at least \(A_3\). A tight three-arrival instance padded at the end is available in the remaining family \(1,b\Ber(p)\) followed by two offers. Fix those first two laws and the fourth. Put \(V=T_{X_4}\id\). For the third law preserve the expectations of the three functions
+\(\max\{V(h),V(v)-fh\}\), \(h=0,1,b\), and the two functions \(\E\max(m,v,X_4)\), \(m=1,b\). These moments preserve the online value and prophet. By Carath\'eodory's theorem six third levels suffice on finite inputs.
+
+For fixed earlier laws, clip the last draw at \(r\max(1,b,\max v)\). Every terminal continuation and the prophet have unit slope beyond that point. The common shift commutes with the earlier Bellman operators. Interpolate the clipped draw between knots in \(\{0,r,rb\}\cup\{rv\}\), preserving the terminal continuation for each possible holding and increasing the convex benchmark weakly. At most nine last levels suffice. By ordered \(L^1\) continuity the infimum over these finite descriptions equals \(A_4\). All constraints, finite maxima and the positive-benchmark ratio are semialgebraic. Requiring a lower bound and arbitrarily close feasible ratios defines the infimum even without compact level parameters. Identifying the minimizing branch for \(0<f<1/4\) remains open.
+
+\section{The unrestricted small-cost loss}\label{sec:small}
+
+\begin{theorem}
+With natural logarithms, \(1-\G=f\log(1/f)+O(f)\) as \(f\downarrow0\).
+\end{theorem}
+\begin{proof}
+For a knot instance the loss satisfies
+\begin{equation}\label{eq:moment}
+ D_m-N_m=f\left(\sum_i w_ix_i/k_i-D_m\right).
+\end{equation}
+Indeed \(x_i-x_{i-1}=cx_i/k_i\) and summation by parts gives
+\(1-D_m=\sum_{i<m}k_i(x_{i+1}-x_i)\). Thus \(\sum_i w_ix_i/k_i=\sum_i x_i-(1-D_m)/c\), proving \eqref{eq:moment}. Under weights \(w_i\), the increasing \(x_i\) and decreasing \(1/k_i\) have nonpositive covariance, by the pairwise difference formula. Since \(w_1/k_1=1\), comparison with a right-endpoint integral yields
+\[
+ 1-N_m/D_m\le f\left(\sum_i w_i/k_i-1\right)
+ \le f\int_c^1 dt/t=f\log(1/c).
+\]
+This applies to a tight instance from Proposition~\ref{prop:envelope}.
+
+Conversely, let \(c_m=1/m^2,\ f_m=1/(m^2-1)\), and \(k_i=i^2/m^2\) for \(m\ge2\). The product of \(1-1/j^2\) telescopes to \(x_i=(m+1)i/[m(i+1)]\). Writing \(H_m=\sum_{j=1}^m1/j\), we obtain
+\[
+ \sum_i w_ix_i/k_i=\frac{m+1}{m}\left(2H_m-3+\frac3{m+1}\right)
+\]
+by summing \((2i-1)/(i(i+1))=-1/i+3/(i+1)\). Since \(D_m\le1\), \eqref{eq:moment} implies \((1-G(f_m))/f_m\ge2H_m-4\ge2\log m-4\). For arbitrary small \(f\) choose \(m=\lceil c^{-1/2}\rceil\). Then \(f_m\le f,\ f-f_m=O(f^{3/2})\), and \(2\log m=\log(1/c)+O(\sqrt f)\). Monotonicity of the loss interpolates the lower bound with error \(O(f)\). Finally \(\log(1/c)=\log(1/f)+\log(1+f)\).
+\end{proof}
+
+\begin{corollary}
+No finite union of real algebraic branches describes \(G\) on an interval \((0,\epsilon)\).
+\end{corollary}
+\begin{proof}
+Such a union would give a nonzero polynomial in \(f,w=1-G\) vanishing throughout the interval, by taking a product. Take its least total degree \(\ell\), and within that degree the largest exponent \(j\) of \(w\) with nonzero coefficient. Divide by \(f^\ell(w/f)^j\). All other terms of the same degree vanish in the limit because \(w/f\to\infty\), and all higher-degree terms vanish because \(w/f=O(\log(1/f))\). The selected coefficient survives, a contradiction.
+\end{proof}
+
+\section{Threshold policies}\label{sec:threshold}
+
+A threshold can govern entry, replacement, or both. The information available when it is chosen and the convention at equality affect its guarantee.
+
+\begin{theorem}\label{thm:threshold}
+Let \(S(f)\) be the best worst-case ratio of a policy that chooses \(T\) from the priors and the order, enters at the first value at least \(T\), and subsequently replaces \(h\) only when the new value is strictly larger than \(rh\), taking every such replacement. Then \(S(f)<G\) for \(1/3\le f<(1+\sqrt5)/2\). In particular \(S(1)\le32/49<2/3=G(1)\).
+\end{theorem}
+\begin{proof}
+Present \(1,H\Ber(p),H^2\Ber(q)\) in this order with \(H>r,\ 0<q<1/r\) and \(p=(1/r-q)/(1-q)\). The possible first eligible positive levels are \(1,H,H^2\), or none. Entering at zero has no additional effect on this instance. Take the limit \(H\downarrow r\) from above so consecutive positive levels always trigger replacement. For entry at 1 the limiting expected reward is \(1+qrf(1-p)\), since consecutive switches have zero limiting net gain and a jump over the middle level adds \(rf\). For entry at \(H\) it is \(pr+(1-p)qr^2\), the same number by the definition of \(p\). For entry at \(H^2\) it is \(qr^2\), which is smaller. The prophet tends to \(1+f/r+qrf\). The finite menu bounds thresholds varying with \(H\), including random mixtures, by
+\begin{equation}\label{eq:Rq}
+ S(f)\le U_f(q):=\frac{1+qf^2/(1-q)}{1+f/r+qrf}.
+\end{equation}
+For \(1\le f<(1+\sqrt5)/2\), \(U_f(0)=B=G\) and the right derivative at zero has the sign of \(f^2-f-1\). This yields strict loss. At \(f=1,\ q=1/8\) expression \eqref{eq:Rq} is \(32/49\). Taking \(H=201/100,\ p=3/7\) at this \(q\) gives the finite-instance ratio \(644607/984907<2/3\).
+
+For \(1/3\le f\le1\) put \(q=1/(2r^2)\) and \(u=\sqrt{f/(2-f)}\). Direct substitution gives
+\[
+ C-U_f(q)=
+ \frac{-u^2(3u^2+1)P_6(u)}
+ {(6u^2+1)(17u^4+10u^2+1)(7u^4+6u^3+8u^2+2u+1)}
+\]
+where \(P_6(u)=45u^6-78u^5+59u^4-52u^3+15u^2-6u+1\). Here \(1/3<u\le1\). For \(u<1\) set \(u=(1+3v)/(3+3v)\), \(v>0\). In ascending order the coefficients of \(-(3+3v)^6P_6(u)\) are
+\[
+ 576,\quad7488,\quad34704,\quad81216,\quad101088,\quad62208,\quad11664.
+\]
+At \(u=1\) one has \(P_6(1)=-16\). This proves the strict inequality since \(G=C\) on this interval.
+\end{proof}
+
+For scale, \(S(0)=1\) and \(1/2\le S(f)\le G\). An irrevocable distribution-aware threshold itself has exact unrestricted guarantee \(1/2\) \cite{samuel}. To see the lower bound take \(T=M/2\) and \(q=\Pr(\max_i X_i<T)\). The base payment contributes \(T(1-q)\). By independence each arrival is reached with probability at least \(q\), so the surplus contributes at least \(q\sum_i\E(X_i-T)_+\ge q(M-T)\). Subsequent strictly profitable replacements can only improve realized profit. For the irrevocable upper bound present \(1,K\Ber(1/K)\), \(K>1\), and send \(K\) to infinity. Both first actions give 1 and the prophet is \(2-1/K\). A numerical threshold \(T>0\) chosen independently of scale can already miss a single positive offer. The quantile-based small-cost guarantee in \cite[Appendix~9.2]{vthree} motivates the entry-threshold class. With atoms a prescribed strict tail probability need not be realizable by a numerical threshold. Theorem~\ref{thm:threshold} optimizes over the actual thresholds on each instance.
+
+\subsection{Immediate entry with a fixed replacement multiplier}
+
+\begin{proposition}
+Enter at the first positive offer, and replace precisely for \(z>\rho h\), \(\rho\ge1\). At a fixed horizon \(n\ge2\), write \(S_j=\sum_{i=1}^j\rho^{-i}\), \(S_0=0\). The exact ratio is
+\[
+ \begin{cases}1-fS_{n-1},&1\le\rho\le r,\\
+ (1-fS_{n-2})/\rho,&\rho\ge r .
+ \end{cases}
+\]
+For \(\rho>1\) the unrestricted ratio is \(1-f/(\rho-1)\) when \(\rho<r\), and \((1-f/(\rho-1))/\rho\) when \(\rho\ge r\). Maximized over multipliers it is \((\sqrt{1+f}-\sqrt f)^2\).
+\end{proposition}
+\begin{proof}
+On a positive path let \(H\) be the final holding. The realized maximum lies between \(H\) and \(\rho H\). Since accepted levels grow by a factor greater than \(\rho\), the sum of \(j\) canceled holdings is at most \(HS_j\). If the maximum exceeds \(H\), at least one offer was rejected and \(j\le n-2\). When the reward bound is nonnegative divide by the upper bound on the maximum, and when it is negative divide by \(H\). More explicitly, when \(1-fS_{n-2}<0\), the bound in this latter case is \(1-fS_{n-2}\ge1-fS_{n-1}\). This can occur only for \(\rho<r\). Otherwise the two candidate bounds differ by
+\(1-fS_{n-1}-(1-fS_{n-2})/\rho=(\rho-1-f)/\rho\).
+This gives the displayed guarantee, pathwise and hence in expectation. To attain either limiting candidate use point-mass priors in a geometric ladder with factor \(\rho+\epsilon\), ending at 1. Use all \(n\) steps or append a rejected \(\rho\) to a ladder of length \(n-1\). Send \(\epsilon\) to zero. This includes \(\rho=1\).
+
+Now send \(n\) to infinity. At \(\rho=1\) the infimum is \(-\infty\) for \(f>0\) and is one at \(f=0\). For \(f>0\) differentiating the nonnegative branch gives the maximizer \(\rho=1+f+\sqrt{f(1+f)}\). The resulting constant also occurs in adversarial-value buyback \cite{buyback}. At the break-even multiplier \(r\) the finite ratio is \(r^{-(n-1)}\), tending to zero at positive cost.
+\end{proof}
+
+For fixed \(n\) the first branch increases up to \(r\), while the second is the concave polynomial \(t-f\sum_{j=2}^{n-1}t^j\) in \(t=1/\rho\in[0,1/r]\). Differentiating gives the optimal finite ratios. For \(n=2\) the optimum is \(1/r\). For \(n=3\) it is \(r^{-2}\) up to \(f=1\) and \(1/(4f)\) above. For \(n=4\) it is \(r^{-3}\) up to \(f=(\sqrt{13}-3)/2\), and \(t-f(t^2+t^3)\) above, with \(t=(\sqrt{1+3/f}-1)/3\).
+
+\section{Uniform random order and identical priors}\label{sec:random}
+
+For unannounced uniform order the exact deterministic optimum is
+\[
+ V_\varnothing(h)=h,\qquad V_S(h)=|S|^{-1}\sum_{i\in S}(T_{X_i}V_{\sminus})(h).
+\]
+Condition on the next uniform label, then choose the larger continuation after observing the draw. Averaging the known-order optimum over full permutations can overestimate this value by revealing subsequent labels. For IID draws iterate one operator \(T_X\). In particular \(G\le R_n\le I_n\le1\).
+
+\begin{theorem}\label{thm:random}
+For two arrivals in uniform random order,
+\[
+ R_2(f)=\frac{1+B}{2}=\frac{2+3f}{2+4f}\quad(f\ge0).
+\]
+In particular \(R_2>B\) for \(f>0\).
+\end{theorem}
+\begin{proof}
+On \(1,r\Ber(1/r)\), known order in the hard direction gives \(BM\). In reverse order the policy obtains the maximum pathwise, since the remaining offer is deterministic. This proves the upper bound. Zero padding transfers this upper bound to every larger random-order horizon, even if the permutation is announced. For the lower bound we may assume \(f>0\). With two labels, the first identity reveals the second, so the optimum is the mean of the two ordered values.
+
+\paragraph{Two marginal support reductions.}
+Start with finite nontrivial laws \(X,Y\). Against future law \(X\), the advantage of taking a first value \(y\) over waiting is \(y-\E\min(X,ry)\). If \(r\Pr(X>0)>1\), the concave function \(y\mapsto\E\min(X,ry)-y\) has positive right derivative at zero and eventually is negative. Choose a positive zero \(s_0\). Holding the one linear constraint \(\E\min(X,rs_0)=s_0\) fixed, this function is nonnegative up to \(s_0\) and nonpositive thereafter, by concavity and its zero at the origin. Thus one first-action policy is optimal for all laws obeying that constraint. Otherwise preserving \(r\Pr(X>0)\le1\) makes accepting every first value optimal. In either case the \(Y\)-first optimum becomes linear in the probabilities of \(X\). The \(X\)-first optimum and the prophet are also linear because \(Y\) is fixed. Tilt by \(\E\max(x,Y)>0\). A linear equality or inequality in the old probabilities is linear in the tilted simplex after multiplication by its positive normalization. A vertex minimizing the linear ratio objective has at most two positive weights. Fix this reduced \(X\) and apply the same argument to \(Y\). Each step can only decrease the ratio. A zero marginal gives the prophet, and \eqref{eq:lipschitz} permits general integrable laws.
+
+\paragraph{Crossing endpoints.}
+Disjoint support intervals allow the larger label to be selected. If one interval contains the other, revealing the outer label first gives the prophet because each possible outcome is an endpoint. In the reverse direction Lemma~\ref{lem:two} applies. This covers ties and deterministic laws. Up to symmetry only \(a<c'<b<d'\), with \(X\in\{a,b\},Y\in\{c',d'\}\), remains. Lowering \(a\) to zero leaves the prophet unchanged. When \(X\) is first, a low \(X\) can always be skipped. When \(Y\) is first, reducing \(a\) weakly decreases the continuation under either action. Scale \(c'=1\), write \(b=1+x,\ d'=1+x+y\), and put \(p=\Pr(X=b),\ t=\Pr(Y=1),\ z=(1-t)y\). Only a first \(b\) or a first 1 can incur regret. Comparing their waiting and accepting losses gives the sum of the two ordered regrets \(L\), and the common benchmark \(D\) as follows.
+\begin{align*}
+ L&=p\min\{tx,z,(1-t)f(1+x)\}+t\min\{1-p,px,pf\},\\
+ D&=1+[1-t(1-p)]x+z .
+\end{align*}
+For instance a first \(b\) loses \(tx\) by waiting and \((1-t)\min(y,fb)\) by accepting. We need \((1+2f)L\le fD\), since the average regret is \(L/2\).
+
+For fixed \(p,t,x\), \(L/D\) is fractional-linear in \(z\) up to \(z_*=\min(tx,(1-t)f(1+x))\) and decreases above. At \(z=0\) we have a common upper endpoint or a deterministic law. At \(z=z_*\), vary \(t\). Both \(L,D\) are affine on each side of \(t_*=f(1+x)/(x+f(1+x))\). The outer endpoints correspond to deterministic \(Y\) (with the same values by continuity). At \(t=t_*\), vary \(p\). The endpoints give deterministic \(X\) and the sole interior breakpoint is \(p=1/(1+\min(x,f))\). Put \(K=f+rx\). At this breakpoint substitution yields
+\[
+ fD-(1+2f)L=
+ \begin{cases}
+ f[r(x^2-x)+f]/K,&x\le f,\\[2pt]
+ f^2(x+1)(rx-f)/(rK),&x\ge f .
+ \end{cases}
+\]
+The second expression is nonnegative. The quadratic in the first has nonpositive discriminant for \(f\ge1/3\). For \(f<1/3\) it decreases on \([0,f]\) and equals \(f^3\) at \(x=f\). This proves the bound for all crossing laws and completes the proof.
+\end{proof}
+
+\paragraph{Identical priors.}
+The preceding marginal reductions need not preserve equality of the two laws. They give the lower bound \(I_2\ge R_2\). For an explicit upper bound at any \(f>0\) take IID values \(0,1,r\) with probabilities \(a=fe,\ 1-re,\ e\), where \(0<e<1/r\). From holding 1 every future upgrade at best breaks even. From holding \(r\) it is optimal to keep it. With one offer left the empty-state value is \(\E X=1\). With \(k\ge2\) left it is \(v_k=(1-e)v_{k-1}+er\), since \(1\le v_{k-1}\le r\). Computing the expected maximum from its two positive tails gives
+\[
+ I_n\le \frac{r-f(1-e)^{n-1}}{r-f(1-e)^n-a^n}<1\qquad(n\ge2).
+\]
+Indeed the denominator exceeds the numerator by \(a[(1-e)^{n-1}-a^{n-1}]>0\). At \(f=1,\ e=1/4\) the ratios are \(10/11,23/25,202/215\) for horizons two, three and four.
+
+\subsection{Fixed-horizon expansions}
+
+\begin{theorem}
+Fix \(n\ge2\) and let \(f\downarrow0\). Both \(A_n\) and \(A_n^{\rm ag}\) equal
+\(1-(n-1)f+O_n(f^{1+1/(n-1)})\). Both \(R_n\) and \(I_n\) equal
+\(1-(H_n-1)f+o_n(f)\), where \(H_n=\sum_{j=1}^n1/j\).
+\end{theorem}
+\begin{proof}
+Strict records incur at most \(n-1\) fees, each bounded by \(f\) times the realized maximum. For the upper bound on \(A_n\) in \eqref{eq:knots} take \(k_i=c^{(n-i)/(n-1)}\) and \(v=c^{1/(n-1)}\). Then \(c/k_j\le v\) for \(j\ge2\), so all levels lie in \([(1-v)^{n-1},1]\). It follows that \(N_n=1-(n-1)f+O_n(fv)\). Also
+\(1-D_n=\sum_{i<n}c(k_i/k_{i+1})x_{i+1}\le(n-1)cv\). Division proves the first claim.
+
+Condition on any set of values in uniform random order. Breaking equalities by distinct auxiliary ranks, the chance of a rank record at position \(j\) is \(1/j\). Every strict positive record is a rank record, so the expected fees for strict records are at most \(f(H_n-1)\) times the realized maximum. The all-zero path pays zero. Averaging gives the lower bound on \(R_n\) and, by exchangeability, on \(I_n\).
+
+For the other direction use IID uniform draws on \([1,1+\delta]\) for fixed \(\delta>0\). The optimal policy has expected regret \(O_{n,\delta}(f)\) by the record policy. Fix \(0<\eta<\delta\). Consider a record at step \(i\) exceeding \(1+\eta\) and all previous values by at least \(\eta\). If rejected, the independent event that all remaining values are below \(X_i-\eta/2\) has conditional probability at least \((\eta/(2\delta))^{n-i}\). On that event the terminal holding falls short by at least \(\eta/2\). Thus the probability of such a rejection is \(O_{n,\delta,\eta}(f)\). The probability of a record excluded by the margin tends to zero with \(\eta\), by continuity. First let \(f\) and then \(\eta\) tend to zero and sum over \(i\). With probability \(1-o(1)\) all records are accepted. On these paths every record preceding the last was canceled at value at least 1. At most \(n\) records are lost on exceptional paths, giving expected regret at least \(f(H_n-1-o(1))\). Since \(M\le1+\delta\), the liminf normalized loss divided by \(f\) is at least \((H_n-1)/(1+\delta)\). Let \(\delta\downarrow0\) and use \(R_n\le I_n\).
+\end{proof}
+
+In particular the random-order and IID loss coefficients are \(1/2,5/6,13/12\) for \(n=2,3,4\). The corresponding worst-order coefficients are \(1,2,3\). Allowing the horizon to grow leads to the logarithmic term in Section~\ref{sec:small}.
+
+\section{Open problems}
+
+The three- and four-arrival results leave two distinct horizon questions. For three arrivals at \(0<f<1/3\), can a deterministic policy attain the known-order value \(C\) for all permutations of the same priors? For four arrivals at \(0<f<1/4\), what is the minimizing branch of the known-order program in Section~\ref{sec:four}, and what is the sharp order-agnostic ratio there? The endpoint \(1/4\) is sufficient for four offers to attain \(G\). Determining its maximal interval of attainment and the full sequence of algebraic regimes as \(f\downarrow0\) would give a more explicit description of the unrestricted curve. A closed form involving transcendental functions remains a separate question once the allowed function class is specified.
+
+For threshold policies, the sharp curve \(S(f)\) and its breakpoints are open. The golden-ratio endpoint in Theorem~\ref{thm:threshold} comes from the derivative of one family of witnesses. For uniform order, the sharp positive-cost curves for three and four arrivals remain open, as do the IID curves for two, three and four arrivals. The matching small-cost coefficients constrain those curves near zero.
+
+The broader questions in the conclusion of \cite{vthree} concern affine and other cancellation costs, multiple held items, matching, matroids and combinatorial auctions. For an affine cost \(fh+c_0\), fix scale by normalizing \(M=1\). From an occupied state the switch value becomes \(V(X)-fh-c_0\), with a distinct empty state for free first entry. Finding the sharp worst-case value even with this normalization remains open. More general feasibility constraints change the offline benchmark and the information needed about the current allocation. The present single-holding proof gives no sharp positive-cost curve for those models. The all-cost characterization, randomized order-agnostic algorithm, and its quantile and Poisson constructions are established in \cite{vthree}.
+
+\appendix
+\section{Exact checks and reproduction}\label{sec:checks}
+
+The companion file \texttt{lean/DeterministicBuybackProphet.lean} checks the strict threshold comparison, the two-arrival identities and inequalities, the edge bound for the last-law triangle, the radical range, feasibility and stationarity of \(b_*\), and the square remainder \eqref{eq:square} with a positive denominator. It also proves the two crossing-case inequalities in Theorem~\ref{thm:random} and the endpoint signs in Corollary~\ref{cor:quintic}.
+
+The standard-library verifier \texttt{scripts/verify.py} evaluates Bellman tables with rational probabilities and checks the following exact instances of the three-arrival primal and dual formulas.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\(f\) & \(b_*\) & \(p\) & \(q\) & \(A_3\)\\
+\midrule
+\(1/41\) & \(46/41\) & \(41/46\) & \(82/105\) & \(1050/1091\)\\
+\(1/5\) & \(7/5\) & \(5/7\) & \(5/12\) & \(24/29\)\\
+\(2/5\) & \(8/5\) & \(5/8\) & \(5/21\) & \(63/83\)\\
+\(32/41\) & \(77/41\) & \(41/77\) & \(41/657\) & \(5913/8537\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For an order test at \(f=1/3\), the four marginals are \(0,1,5\) with masses \(1/4,1/2,1/4\), then \(2,4\) with masses \(2/3,1/3\), and \(6\Ber(2/7),3\Ber(3/5)\). The verifier checks \eqref{eq:super} at six holdings for every nonempty subset and next label, a total of 192 inequalities. The sorted potential is \(4337/1260\). The smallest return from executing its deterministic policy over the 24 orders is \(151/42\). The minimum-label recursion yields \(457/126\) and the uniform-label recursion yields \(16729/4320\).
+
+The same script performs rational polynomial division and interval evaluation for the quintic, checks the threshold transformation coefficients, evaluates the crossing-law residuals, enumerates record counts, and verifies the quadratic-knot moment identity for \(2\le m\le20\). The expected transcript is \texttt{scripts/results.txt}. These finite checks supplement the proofs giving guarantees uniform in the laws and parameters.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

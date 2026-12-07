@@ -1,0 +1,14 @@
+{
+  "title": "Deterministic Order-Agnostic Optimality and Finite-Horizon Bounds for Prophet Inequalities with Cancellation Costs",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "license": "cc-by-4.0",
+  "description": "A preprint on prophet inequalities with proportional cancellation costs. It gives a deterministic order-agnostic optimal policy, proves the fixed-three conjecture for known order, and derives sharp finite-horizon and small-cost bounds. The manuscript is licensed under CC BY 4.0. The accompanying Lean and Python verification code is licensed under MIT.",
+  "keywords": ["prophet inequalities", "optimal stopping", "buyback", "online algorithms", "cs.DS", "cs.GT"]
+}
